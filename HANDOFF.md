@@ -4,6 +4,17 @@ Update this file whenever meaningful work is completed so another AI can continu
 
 ## Current state
 
+- **Updated:** 2026-11-29
+- **Updated by:** Codex
+- **Summary:** Added 100 original questions based on public NIST, OECD, ISO, and EU AI Act sources. The pool now has 380 questions; each attempt randomly selects 40 and shuffles questions and answer choices. Removed the quiz selector/filter UI so the dashboard has one start button. Fixed missing local-storage key definitions used by existing flags and streak tracking.
+- **Files or locations changed:** `governance-questions.js`, `app.js`, `index.html`, `styles.css`, `sw.js`, `README.md`, `PROJECT.md`, `HANDOFF.md`; workspace index `../PROJECTS.md`.
+- **Checks actually run:** JavaScript syntax checks for app and question files; data validation confirmed exactly 100 new unique questions, each with four unique options, a valid answer index, explanation, and source; `git diff --check` passed. Browser check confirmed a 40-question test starts without a selector and a wrong answer displays the selected choice, correct answer, explanation, and source. No full 40-question completion or phone test was run.
+- **Decisions:** New questions are independently written from public primary sources and do not use the project's restricted workbook or sample-paper materials. Grades stay out of 10; 8/10 means 32/40 correct.
+- **Known issues / open questions:** iPhone Safari interaction remains to be checked.
+- **Next step:** Open the published app on iPhone Safari and report any corrections.
+
+## Current state
+
 - **Updated:** 2026-11-27
 - **Updated by:** Codex
 - **Summary:** Improved answer feedback. Correct answers now display only “Correct.” Wrong answers clearly show the selected answer, correct answer, and separate reasons. Sample-paper rationales stay connected to the matching choices when answer order is shuffled; regular questions show their existing explanation under the correct answer.

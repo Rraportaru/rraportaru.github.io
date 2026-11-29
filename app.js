@@ -2,6 +2,8 @@
   const app = document.querySelector('#app');
   const NAME_KEY = 'ai-governance-practice.nickname.v1';
   const HISTORY_KEY = 'ai-governance-practice.attempts.v1';
+  const TOPICS_KEY = 'ai-governance-practice.flagged.v1';
+  const STREAK_KEY = 'ai-governance-practice.streak.v1';
   const PASS_GRADE = 8;
   const versions = window.quizVersions || [];
   const documentSets = window.documentQuestionSets || [];
@@ -13,6 +15,11 @@
   let selected = null;
   let locked = false;
   let reviewVisible = false;
+  let flaggedQuestions = readStorage(TOPICS_KEY, []);
+  if (!Array.isArray(flaggedQuestions)) flaggedQuestions = [];
+  const streakData = readStorage(STREAK_KEY, {});
+  let lastAttemptDay = Number(streakData.last || 0);
+  let currentStreak = Number(streakData.streak || 0);
 
   function readStorage(key, fallback) {
     try {
@@ -30,6 +37,53 @@
     } catch {
       return false;
     }
+  }
+
+  // Save flagged questions and streak data
+  function saveFlaggedQuestions() {
+    writeStorage(TOPICS_KEY, flaggedQuestions);
+  }
+
+  function saveStreakData() {
+    const now = Math.floor(Date.now() / 86400000);
+    const data = { last: now, streak: currentStreak };
+    writeStorage(STREAK_KEY, data);
+    lastAttemptDay = now;
+  }
+
+  // Extract topic from source field
+  function extractTopic(source) {
+    if (!source) return 'general';
+    const modules = {
+      'Module 1': 'governance-activities',
+      'Module 2': 'governance-components',
+      'Module 3': 'ai-types-characteristics',
+      'Module 4': 'capabilities-risks',
+      'Module 5': 'value-co-creation',
+      'Module 6': 'improvement-model',
+      'Module 7': 'ongoing-governance',
+      'Module 8': 'organizational-context',
+      'Module 9': 'complementary-frameworks'
+    };
+    for (const [module, topic] of Object.entries(modules)) {
+      if (source.startsWith(module)) return topic;
+    }
+    return 'general';
+  }
+
+  // Update daily streak counter
+  function updateStreak() {
+    const now = Math.floor(Date.now() / 86400000);
+    if (lastAttemptDay === now) return currentStreak; // already counted today
+    if (lastAttemptDay === now - 1) {
+      currentStreak += 1;
+    } else {
+      currentStreak = 1; // reset streak
+    }
+    lastAttemptDay = now;
+    currentStreak = currentStreak;
+    saveStreakData();
+    return currentStreak;
   }
 
   function escapeHtml(value) {
@@ -92,15 +146,17 @@
     document.body.classList.remove('quiz-active');
     const average = averageGrade();
     const passed = attempts.filter((item) => item.passed).length;
+    const streak = currentStreak;
     const recent = attempts.slice(-6).reverse();
     app.innerHTML = `
       <div class="dashboard-head">
         <div>
           <p class="eyebrow">WELCOME BACK</p>
           <h2 class="dashboard-title">${escapeHtml(nickname)}</h2>
-          <p class="body-copy">Each test has 10 questions. Every grade is out of 10; <strong>8/10 or higher passes.</strong></p>
+          <p class="body-copy">Each random test has 40 questions. Every grade is out of 10; <strong>8/10 or higher passes.</strong></p>
         </div>
         <span class="pass-pill">PASS ≥ 8</span>
+        ${streak > 0 ? `<span class="pass-pill" style="background:var(--green-soft);color:#177a58">streak: ${streak} days</span>` : ''}
       </div>
       <div class="stats-grid" aria-label="Your results">
         <article class="stat-card stat-primary"><span>Global average</span><strong>${average === null ? '—' : average.toFixed(1)}<small>/10</small></strong><em>${attempts.length ? 'Arithmetic mean of all completed attempts' : 'Complete a test to start your average'}</em></article>
@@ -108,13 +164,9 @@
         <article class="stat-card"><span>Passed</span><strong>${passed}</strong><em>Grade of 8/10 or higher</em></article>
       </div>
       <div class="start-panel">
-        <div class="start-copy"><h3>Ready for a practice test?</h3><p>Each test mixes regular and <span class="star-inline">★</span> starred questions. Questions and answer choices shuffle automatically.</p></div>
+        <div class="start-copy"><h3>Ready for a practice test?</h3><p>40 questions are selected at random from the full question bank. Questions and answer choices shuffle automatically.</p></div>
         <div class="start-controls">
-          <label class="sr-only" for="version-select">Test selection</label>
-          <select id="version-select" aria-label="Test selection">
-            <option value="random-mixed">Random mixed test · 10 questions</option>
-          </select>
-          <button class="primary-button" id="start-button" type="button">Start test</button>
+          <button class="primary-button" id="start-button" type="button">Start random 40-question test</button>
         </div>
       </div>
       <details class="nickname-edit">
@@ -132,8 +184,7 @@
       <p class="privacy-note">This version stores your nickname and grades in this browser only. They do not sync to GitHub or another device.</p>`;
 
     app.querySelector('#start-button').addEventListener('click', () => {
-      const choice = app.querySelector('#version-select').value;
-      startTest(choice);
+      startTest();
     });
     app.querySelector('#edit-nickname-form').addEventListener('submit', (event) => {
       event.preventDefault();
@@ -154,14 +205,14 @@
     </li>`;
   }
 
-  function startTest(choice) {
-    const regularPool = versions.flatMap((item) => item.questions);
-    const starredPool = window.starredQuestions || documentSets.flatMap((item) => item.questions);
-    const questions = shuffle([
-      ...shuffle(regularPool).slice(0, 5),
-      ...shuffle(starredPool).slice(0, 5)
-    ]);
-    startQuestionSet('Random mixed test', questions, 'random-mixed');
+  function startTest() {
+    const allQuestions = [
+      ...versions.flatMap((item) => item.questions),
+      ...(window.starredQuestions || documentSets.flatMap((item) => item.questions)),
+      ...(window.additionalGovernanceQuestions || [])
+    ];
+    const randomForty = shuffle(allQuestions).slice(0, 40);
+    startQuestionSet('Random 40-question test', randomForty, 'random-40');
   }
 
   function startQuestionSet(title, questionList, versionIndex) {
@@ -171,14 +222,16 @@
         correct: index === item.answer,
         explanation: item.optionExplanations?.[index] || null
       })));
+      const topic = extractTopic(item.source);
       return {
         ...item,
         options: shuffledOptions.map((option) => option.text),
         answer: shuffledOptions.findIndex((option) => option.correct),
-        optionExplanations: shuffledOptions.map((option) => option.explanation)
+        optionExplanations: shuffledOptions.map((option) => option.explanation),
+        topic
       };
     });
-    current = { version: title, versionIndex, questions: shuffledQuestions, responses: [] };
+    current = { version: title, versionIndex, questions: shuffledQuestions, responses: [], exposed: [] };
     questionIndex = 0;
     selected = null;
     locked = false;
@@ -191,20 +244,24 @@
     const item = current.questions[questionIndex];
     const completeBefore = questionIndex;
     const percent = Math.round((completeBefore / current.questions.length) * 100);
+    const itemTopic = item.topic || extractTopic(item.source);
+    const isFlagged = flaggedQuestions.includes(questionIndex);
+
     app.innerHTML = `
       <div class="quiz-head">
         <span class="question-number">${escapeHtml(current.version)}</span>
         <span class="progress-count">Question ${questionIndex + 1} of ${current.questions.length}</span>
+        ${itemTopic !== 'general' ? `<span class="topic-label" style="color:var(--blue);font-size:11px;background:var(--blue-soft);padding:2px 6px;border-radius:3px;">${itemTopic}</span>` : ''}
       </div>
       <div class="progress-track" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="${current.questions.length}" aria-valuenow="${completeBefore}">
         <div class="progress-fill" style="width:${percent}%"></div>
       </div>
       <h2 class="question" id="question-title" tabindex="-1">${item.isDocument ? '<span class="document-star" role="img" aria-label="Starred document question">★</span>' : ''}${escapeHtml(item.question)}</h2>
       <fieldset class="answers" aria-labelledby="question-title">
-        <legend class="sr-only">Choose one answer</legend>
         ${item.options.map((option, i) => {
           const state = locked ? (i === item.answer ? 'is-correct' : i === selected ? 'is-wrong' : 'is-muted') : '';
-          return `<label class="answer ${state}">
+          const flagClass = isFlagged ? ' answer-is-flagged' : '';
+          return `<label class="answer ${state}${flagClass}">
             <input type="radio" name="answer" value="${i}" ${selected === i ? 'checked' : ''} ${locked ? 'disabled' : ''}>
             <span class="answer-letter">${String.fromCharCode(65 + i)}.</span>
             <span>${escapeHtml(option)}</span>
@@ -217,6 +274,7 @@
         <button class="primary-button" id="action-button" ${!locked && selected === null ? 'disabled' : ''}>
           ${locked ? (questionIndex === current.questions.length - 1 ? 'See my grade' : 'Next question') : 'Check answer'}
         </button>
+        ${!locked ? `<button class="secondary-button" id="flag-button" aria-label="${isFlagged ? 'Remove flag from this question' : 'Flag this question for review'}">${isFlagged ? '✓' : '!'}</button>` : ''}
       </div>`;
 
     app.querySelectorAll('input[name="answer"]').forEach((radio) => {
@@ -226,6 +284,20 @@
       });
     });
     app.querySelector('#action-button').addEventListener('click', onQuestionAction);
+    // Add flag button listener
+    const flagBtn = app.querySelector('#flag-button');
+    if (flagBtn) {
+      flagBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (isFlagged) {
+          flaggedQuestions = flaggedQuestions.filter((idx) => idx !== questionIndex);
+        } else {
+          flaggedQuestions = [...flaggedQuestions, questionIndex];
+        }
+        saveFlaggedQuestions();
+        renderQuestion();
+      });
+    }
   }
 
   function feedbackMarkup(item) {
@@ -292,6 +364,8 @@
     };
     attempts.push(attempt);
     writeStorage(HISTORY_KEY, attempts);
+    // Update daily streak counter
+    updateStreak();
     reviewVisible = false;
     renderFinish(attempt);
   }

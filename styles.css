@@ -55,6 +55,8 @@ h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.09; letter-spacing: -.055
 .dashboard-title { margin-bottom: 6px; overflow-wrap: anywhere; }
 .dashboard-head .body-copy { margin-bottom: 0; }
 .pass-pill { flex: 0 0 auto; padding: 9px 12px; color: #205d48; background: var(--green-soft); border-radius: 99px; font-size: 12px; font-weight: 800; }
+.topic-label { font-size: 11px; background: var(--blue-soft); color: var(--blue); padding: 2px 6px; border-radius: 3px; margin-left: 8px; }
+.answer-is-flagged { border-color: #d4a853 !important; background: #fff9e5 !important; }
 .stats-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 11px; margin: 24px 0 18px; }
 .stat-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 113px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
 .stat-primary { border-color: #d9e2ff; background: #f7f9ff; }

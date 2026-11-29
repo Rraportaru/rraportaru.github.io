@@ -1,10 +1,11 @@
-const CACHE_NAME = 'ai-governance-practice-v5';
+const CACHE_NAME = 'ai-governance-practice-v6';
 const APP_FILES = [
   './',
   './index.html',
   './styles.css',
   './questions.js',
   './document-questions.js',
+  './governance-questions.js',
   './app.js',
   './manifest.webmanifest',
   './app-icon.svg',

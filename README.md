@@ -1,6 +1,6 @@
 # AI Governance Practice
 
-A phone-friendly static web app for practicing ITIL AI Governance. It contains **200 regular questions** and **80 starred questions copied from the supplied Sample Papers 1 and 2**, including their answer choices, answer key, and rationales. The 80 starred questions are divided into 16 internal groups of five. Each attempt automatically selects five regular and five starred questions, shuffles their order and answer choices, and is marked out of 10; **8/10 or higher passes**.
+A phone-friendly static web app for AI governance practice. It contains **200 course questions**, **100 additional questions based on public governance sources**, and **80 starred questions from the supplied Sample Papers 1 and 2**. Each attempt randomly selects 40 questions from the full bank and shuffles question and answer order. Grades are out of 10; **8/10 or higher passes**.
 
 ## Start locally
 
@@ -9,12 +9,14 @@ Open `index.html` in a browser. No packages or server are required for a basic l
 ## Use the quiz
 
 1. Enter a nickname. Do not enter a password, email, or other private details.
-2. Start the random mixed test. The filter has no numbered versions.
-3. The app automatically selects five regular and five starred questions, then shuffles question and answer order.
+2. Press **Start random 40-question test**. No quiz filters or mode selection are shown.
+3. The app selects 40 questions from the full bank, then shuffles question and answer order.
 4. A correct answer shows only “Correct.” If an answer is wrong, the app identifies your choice, gives the correct answer, and explains both choices when the source paper provides those rationales.
 5. At the end, see pass/fail, the test grade, and the global arithmetic average across completed attempts.
 
 Questions with a yellow star come from the quiz document. The landing page explains the star; during a quiz it appears beside the question. The source PDFs are not published with the app.
+
+The 100 additional questions are independently written from public primary references: the [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework), [OECD AI Principles](https://www.oecd.org/en/topics/ai-principles.html), [ISO/IEC 42001](https://www.iso.org/standard/42001), and the [EU AI Act](https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng).
 
 The global average includes every completed attempt, including retries. The pass threshold is 8/10.
 
@@ -34,7 +36,8 @@ The PDFs remain in their original Desktop folder and are not part of the web app
 
 ## Files
 
-- `questions.js` — 20 test versions and their explanations
+- `questions.js` — 200 course questions and explanations
+- `governance-questions.js` — 100 original questions based on public primary sources
 - `document-questions.js` — 80 starred sample-paper questions and rationales, grouped internally into 16 sets
 - `app.js` — nickname, randomization, grading, history, and quiz behavior
 - `styles.css` — responsive layout and touch-friendly controls
