@@ -6,12 +6,12 @@ Update this file whenever meaningful work is completed so another AI can continu
 
 - **Updated:** 2026-11-29
 - **Updated by:** Codex
-- **Summary:** Removed the `!` flag control from question pages and removed its flag-saving and visual-highlight behavior. Updated the service-worker cache version so browsers load the changed quiz code.
+- **Summary:** Removed the `!` flag control from question pages and removed its flag-saving and visual-highlight behavior. Updated the service-worker cache version so browsers load the changed quiz code. Published commit `a37894d`; the live app script now serves without the flag controls or state.
 - **Files or locations changed:** `app.js`, `styles.css`, `sw.js`, `HANDOFF.md`.
-- **Checks actually run:** `node --check app.js`, `git diff --check`; browser check confirmed no `!` button on the question page, answer feedback still works, and Next advances from question 1 to question 2 of 40.
+- **Checks actually run:** `node --check app.js`, `git diff --check`; browser check confirmed no `!` button on the question page, answer feedback still works, and Next advances from question 1 to question 2 of 40. Live `app.js` and `sw.js` returned HTTP 200; the live script has no flag-button or flag-state code.
 - **Decisions:** Keep the answer-check and Next controls; remove the question-flag feature.
 - **Known issues / open questions:** iPhone Safari interaction remains to be checked. Two extra untracked SVG files (`trophies/quiz-governance-trophy.svg` and `trophies/smart-quiz-master-trophy.svg`) are not used; the latter fails XML parsing at line 21 and needs review before use.
-- **Next step:** Publish the button removal and confirm the question screen on iPhone Safari.
+- **Next step:** Confirm the question screen on iPhone Safari.
 
 ## Previous current state
 
