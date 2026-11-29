@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-governance-practice-v6';
+const CACHE_NAME = 'ai-governance-practice-v7';
 const APP_FILES = [
   './',
   './index.html',
@@ -6,12 +6,24 @@ const APP_FILES = [
   './questions.js',
   './document-questions.js',
   './governance-questions.js',
+  './achievements.js',
   './app.js',
   './manifest.webmanifest',
   './app-icon.svg',
   './apple-touch-icon.png',
   './app-icon-192.png',
-  './app-icon-512.png'
+  './app-icon-512.png',
+  './trophies/rabbit.svg',
+  './trophies/chocolate-bar.svg',
+  './trophies/tiramisu.svg',
+  './trophies/chocolate-strawberry.svg',
+  './trophies/runner-trophy.svg',
+  './trophies/rose-plant.svg',
+  './trophies/sunflower.svg',
+  './trophies/santa.svg',
+  './trophies/beach-sun.svg',
+  './trophies/rocket.svg',
+  './trophies/hummingbird.svg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -24,7 +24,11 @@ The global average includes every completed attempt, including retries. The pass
 
 The layout supports narrow touch screens, large tap targets, safe-area insets, and standalone web-app metadata. On iPhone, open the published HTTPS page in Safari, use **Share → Add to Home Screen**, then open it from the Home Screen. The service worker caches the app files for later offline loading after the first visit.
 
-The nickname and results are saved in browser storage on that device. They do not sync between devices and are not sent to GitHub. Clearing Safari website data clears the saved progress.
+The nickname, results, and trophy collection are saved in browser storage on that device. They do not sync between devices and are not sent to GitHub. Clearing Safari website data clears the saved progress.
+
+## Trophies
+
+Each completed test awards a friendly score badge: chocolate bar below 4/10, tiramisu from 4 to below 6, chocolate strawberry from 6 to below 8, runner trophy from 8 to below 9, rose from 9 to below 10, and sunflower for 10/10. Your first test also earns the rabbit. Extra trophies celebrate ten completed tests (Santa), a five-day streak (beach sun), 1,000 correct answers (rocket), and three tests in one day (hummingbird). Every score gets a positive message. New trophies appear at the end of the test and stay on the dashboard trophy shelf.
 
 ## Published site
 
@@ -38,6 +42,7 @@ The PDFs remain in their original Desktop folder and are not part of the web app
 
 - `questions.js` — 200 course questions and explanations
 - `governance-questions.js` — 100 original questions based on public primary sources
+- `achievements.js` and `trophies/` — trophy rules, descriptions, and small SVG illustrations
 - `document-questions.js` — 80 starred sample-paper questions and rationales, grouped internally into 16 sets
 - `app.js` — nickname, randomization, grading, history, and quiz behavior
 - `styles.css` — responsive layout and touch-friendly controls

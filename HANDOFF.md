@@ -6,6 +6,17 @@ Update this file whenever meaningful work is completed so another AI can continu
 
 - **Updated:** 2026-11-29
 - **Updated by:** Codex
+- **Summary:** Added 11 original cartoon SVG trophies. Each completed test shows one positive score-band reward; first-test and practice milestones can unlock extra badges. Newly unlocked awards appear on the result page and the persistent dashboard trophy shelf. Local browser validation covered low, passing, and perfect-score paths; publication is pending.
+- **Files or locations changed:** `achievements.js`, 11 cataloged SVGs in `trophies/`, `app.js`, `index.html`, `styles.css`, `sw.js`, `README.md`, `PROJECT.md`, `HANDOFF.md`; workspace index `../PROJECTS.md`.
+- **Checks actually run:** `node --check` for app, achievement data, and question scripts; XML parsing of all 11 SVGs; `git diff --check`. Browser runs completed perfect (10/10), zero (0/10), and passing (8/10) tests. Confirmed wrong-answer checking remained correct across all 40 selections in the 0/10 test, trophies persist after returning to the dashboard/reloading, and all 11 trophy SVGs load. Mobile-width screenshot reviewed. No iPhone Safari test was run.
+- **Decisions:** Rewards are supportive at every score. The score trophy bands are below 4, 4–5.99, 6–7.99, 8–8.99, 9–9.99, and 10. Milestones are a first quiz, ten quizzes, a five-day streak, 1,000 correct answers, and three quizzes in one day. Trophy IDs are saved locally with quiz progress.
+- **Known issues / open questions:** iPhone Safari interaction remains to be checked.
+- **Next step:** Publish this update, then have the learner refresh the app and confirm the trophy shelf on iPhone Safari.
+
+## Previous current state
+
+- **Updated:** 2026-11-29
+- **Updated by:** Codex
 - **Summary:** Added 100 original questions based on public NIST, OECD, ISO, and EU AI Act sources. The pool now has 380 questions; each attempt randomly selects 40 and shuffles questions and answer choices. Removed the quiz selector/filter UI so the dashboard has one start button. Fixed missing local-storage key definitions used by existing flags and streak tracking. Published commit `2252c81`; the live app and new question file now return HTTP 200.
 - **Files or locations changed:** `governance-questions.js`, `app.js`, `index.html`, `styles.css`, `sw.js`, `README.md`, `PROJECT.md`, `HANDOFF.md`; workspace index `../PROJECTS.md`.
 - **Checks actually run:** JavaScript syntax checks for app and question files; data validation confirmed exactly 100 new unique questions, each with four unique options, a valid answer index, explanation, and source; 2,000 answer-shuffle mapping checks and `git diff --check` passed. Browser check confirmed a 40-question test starts without a selector and a wrong answer displays the selected choice, correct answer, explanation, and source. Live index, app script, question file, and service worker returned HTTP 200. No full 40-question completion or phone test was run.

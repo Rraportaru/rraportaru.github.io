@@ -4,6 +4,7 @@
   const HISTORY_KEY = 'ai-governance-practice.attempts.v1';
   const TOPICS_KEY = 'ai-governance-practice.flagged.v1';
   const STREAK_KEY = 'ai-governance-practice.streak.v1';
+  const TROPHIES_KEY = 'ai-governance-practice.trophies.v1';
   const PASS_GRADE = 8;
   const versions = window.quizVersions || [];
   const documentSets = window.documentQuestionSets || [];
@@ -20,6 +21,10 @@
   const streakData = readStorage(STREAK_KEY, {});
   let lastAttemptDay = Number(streakData.last || 0);
   let currentStreak = Number(streakData.streak || 0);
+  const trophyCatalog = window.trophyAchievements || [];
+  let earnedTrophies = readStorage(TROPHIES_KEY, []);
+  if (!Array.isArray(earnedTrophies)) earnedTrophies = [];
+  earnedTrophies = earnedTrophies.filter((id) => trophyCatalog.some((item) => item.id === id));
 
   function readStorage(key, fallback) {
     try {
@@ -113,7 +118,7 @@
         <div class="welcome-copy">
           <p class="eyebrow">YOUR PRACTICE SPACE</p>
           <h2>What should we call you?</h2>
-        <p class="body-copy">Choose a nickname to start. Your nickname and grades are saved only in this browser on this device.</p>
+        <p class="body-copy">Choose a nickname to start. Your nickname, grades, and trophy collection stay in this browser on this device.</p>
         <p class="star-note"><span aria-hidden="true">★</span> A yellow star marks each question from the quiz document’s Sample Papers 1 and 2 (PDF pages 102–151).</p>
         </div>
         <form id="nickname-form" class="nickname-form">
@@ -181,7 +186,8 @@
         <div class="section-heading"><h3>Recent results</h3><span>${attempts.length} total</span></div>
         ${recent.length ? `<ul class="history-list">${recent.map(historyRow).join('')}</ul>` : '<p class="empty-history">Your results will appear here after your first test.</p>'}
       </section>
-      <p class="privacy-note">This version stores your nickname and grades in this browser only. They do not sync to GitHub or another device.</p>`;
+      ${renderTrophyShelf()}
+      <p class="privacy-note">Your nickname, results, and trophy collection stay in this browser. They do not sync to GitHub or another device.</p>`;
 
     app.querySelector('#start-button').addEventListener('click', () => {
       startTest();
@@ -213,6 +219,57 @@
     ];
     const randomForty = shuffle(allQuestions).slice(0, 40);
     startQuestionSet('Random 40-question test', randomForty, 'random-40');
+  }
+
+  function renderTrophyCard(trophy) {
+    return `<article class="trophy-card">
+      <img src="./trophies/${escapeHtml(trophy.image)}" alt="${escapeHtml(trophy.title)} trophy illustration" width="88" height="88">
+      <div><h4>${escapeHtml(trophy.title)}</h4><p>${escapeHtml(trophy.description)}</p></div>
+    </article>`;
+  }
+
+  function renderTrophyShelf() {
+    const earned = trophyCatalog.filter((trophy) => earnedTrophies.includes(trophy.id));
+    return `<section class="trophy-shelf" aria-labelledby="trophy-shelf-title">
+      <div class="section-heading"><h3 id="trophy-shelf-title">Your trophy shelf</h3><span>${earned.length} of ${trophyCatalog.length} collected</span></div>
+      ${earned.length ? `<div class="trophy-grid">${earned.map(renderTrophyCard).join('')}</div>` : '<p class="empty-history">Your first trophy is waiting at the end of a quiz. Any score earns a reward for showing up.</p>'}
+    </section>`;
+  }
+
+  function awardTrophies(attempt) {
+    const previousIds = new Set(earnedTrophies);
+    const newlyUnlockedIds = [];
+    const unlock = (id) => {
+      if (!previousIds.has(id)) {
+        previousIds.add(id);
+        newlyUnlockedIds.push(id);
+      }
+    };
+    const grade = attempt.grade;
+    if (attempts.length === 1) unlock('rabbit');
+    if (grade < 4) unlock('chocolate-bar');
+    else if (grade < 6) unlock('tiramisu');
+    else if (grade < 8) unlock('berry');
+    else if (grade < 9) unlock('runner');
+    else if (grade < 10) unlock('rose');
+    else unlock('sunflower');
+    if (attempts.length >= 10) unlock('santa');
+    if (currentStreak >= 5) unlock('beach');
+    if (attempts.reduce((sum, item) => sum + Number(item.correct || 0), 0) >= 1000) unlock('rocket');
+    const today = new Date().toDateString();
+    if (attempts.filter((item) => new Date(item.completedAt).toDateString() === today).length >= 3) unlock('hummingbird');
+
+    earnedTrophies = [...previousIds];
+    writeStorage(TROPHIES_KEY, earnedTrophies);
+    const roundTrophyId = grade < 4 ? 'chocolate-bar'
+      : grade < 6 ? 'tiramisu'
+        : grade < 8 ? 'berry'
+          : grade < 9 ? 'runner'
+            : grade < 10 ? 'rose' : 'sunflower';
+    return {
+      roundTrophy: trophyCatalog.find((item) => item.id === roundTrophyId),
+      newlyUnlocked: trophyCatalog.filter((item) => newlyUnlockedIds.includes(item.id))
+    };
   }
 
   function startQuestionSet(title, questionList, versionIndex) {
@@ -366,11 +423,12 @@
     writeStorage(HISTORY_KEY, attempts);
     // Update daily streak counter
     updateStreak();
+    const trophyAwards = awardTrophies(attempt);
     reviewVisible = false;
-    renderFinish(attempt);
+    renderFinish(attempt, trophyAwards);
   }
 
-  function renderFinish(attempt) {
+  function renderFinish(attempt, trophyAwards) {
     const average = averageGrade();
     const status = attempt.passed ? 'PASSED' : 'NOT PASSED';
     const review = reviewVisible ? `<section class="review" aria-label="Answer review">
@@ -401,6 +459,13 @@
         <div class="score"><strong>${attempt.grade.toFixed(1)}</strong><small>Your grade / 10<br>${attempt.correct} of ${attempt.total} correct</small></div>
         <div class="score score-average"><strong>${average.toFixed(1)}</strong><small>Global average / 10<br>Across ${attempts.length} completed ${attempts.length === 1 ? 'test' : 'tests'}</small></div>
       </div>
+      <section class="test-trophies" aria-labelledby="test-trophies-title">
+        <div class="section-heading"><h3 id="test-trophies-title">${trophyAwards.newlyUnlocked.length ? 'New trophies unlocked!' : 'This round’s trophy'}</h3><span>Saved to your trophy shelf</span></div>
+        <div class="trophy-grid">
+          ${renderTrophyCard(trophyAwards.roundTrophy)}
+          ${trophyAwards.newlyUnlocked.filter((trophy) => trophy.id !== trophyAwards.roundTrophy.id).map(renderTrophyCard).join('')}
+        </div>
+      </section>
       <div class="finish-actions">
         <button class="secondary-button" id="review-button">${reviewVisible ? 'Hide answers' : 'Review answers'}</button>
         <button class="primary-button" id="dashboard-button">Back to results</button>
@@ -409,7 +474,7 @@
     </div>`;
     app.querySelector('#review-button').addEventListener('click', () => {
       reviewVisible = !reviewVisible;
-      renderFinish(attempt);
+      renderFinish(attempt, trophyAwards);
     });
     app.querySelector('#dashboard-button').addEventListener('click', renderDashboard);
   }
