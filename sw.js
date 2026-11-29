@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ai-governance-practice-v7';
+const CACHE_NAME = 'ai-governance-practice-v8';
 const APP_FILES = [
   './',
   './index.html',

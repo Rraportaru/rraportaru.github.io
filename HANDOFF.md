@@ -6,6 +6,17 @@ Update this file whenever meaningful work is completed so another AI can continu
 
 - **Updated:** 2026-11-29
 - **Updated by:** Codex
+- **Summary:** Removed the `!` flag control from question pages and removed its flag-saving and visual-highlight behavior. Updated the service-worker cache version so browsers load the changed quiz code.
+- **Files or locations changed:** `app.js`, `styles.css`, `sw.js`, `HANDOFF.md`.
+- **Checks actually run:** `node --check app.js`, `git diff --check`; browser check confirmed no `!` button on the question page, answer feedback still works, and Next advances from question 1 to question 2 of 40.
+- **Decisions:** Keep the answer-check and Next controls; remove the question-flag feature.
+- **Known issues / open questions:** iPhone Safari interaction remains to be checked. Two extra untracked SVG files (`trophies/quiz-governance-trophy.svg` and `trophies/smart-quiz-master-trophy.svg`) are not used; the latter fails XML parsing at line 21 and needs review before use.
+- **Next step:** Publish the button removal and confirm the question screen on iPhone Safari.
+
+## Previous current state
+
+- **Updated:** 2026-11-29
+- **Updated by:** Codex
 - **Summary:** Added and published 11 original cartoon SVG trophies. Each completed test shows one positive score-band reward; first-test and practice milestones can unlock extra badges. Newly unlocked awards appear on the result page and the persistent dashboard trophy shelf. Published commit `2b36a4f`.
 - **Files or locations changed:** `achievements.js`, 11 cataloged SVGs in `trophies/`, `app.js`, `index.html`, `styles.css`, `sw.js`, `README.md`, `PROJECT.md`, `HANDOFF.md`; workspace index `../PROJECTS.md`.
 - **Checks actually run:** `node --check` for app, achievement data, and question scripts; XML parsing of all 11 catalog SVGs; cache manifest check; `git diff --check`. Browser runs completed perfect (10/10), zero (0/10), and passing (8/10) tests. Confirmed wrong-answer checking remained correct across all 40 selections in the 0/10 test, trophies persist after returning to the dashboard/reloading, and all 11 trophy SVGs load. Reviewed phone-width result and dashboard screenshots. Live index, achievement catalog, service worker, and SVG asset returned HTTP 200. No iPhone Safari test was run.

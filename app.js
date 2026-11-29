@@ -2,7 +2,6 @@
   const app = document.querySelector('#app');
   const NAME_KEY = 'ai-governance-practice.nickname.v1';
   const HISTORY_KEY = 'ai-governance-practice.attempts.v1';
-  const TOPICS_KEY = 'ai-governance-practice.flagged.v1';
   const STREAK_KEY = 'ai-governance-practice.streak.v1';
   const TROPHIES_KEY = 'ai-governance-practice.trophies.v1';
   const PASS_GRADE = 8;
@@ -16,8 +15,6 @@
   let selected = null;
   let locked = false;
   let reviewVisible = false;
-  let flaggedQuestions = readStorage(TOPICS_KEY, []);
-  if (!Array.isArray(flaggedQuestions)) flaggedQuestions = [];
   const streakData = readStorage(STREAK_KEY, {});
   let lastAttemptDay = Number(streakData.last || 0);
   let currentStreak = Number(streakData.streak || 0);
@@ -42,11 +39,6 @@
     } catch {
       return false;
     }
-  }
-
-  // Save flagged questions and streak data
-  function saveFlaggedQuestions() {
-    writeStorage(TOPICS_KEY, flaggedQuestions);
   }
 
   function saveStreakData() {
@@ -302,8 +294,6 @@
     const completeBefore = questionIndex;
     const percent = Math.round((completeBefore / current.questions.length) * 100);
     const itemTopic = item.topic || extractTopic(item.source);
-    const isFlagged = flaggedQuestions.includes(questionIndex);
-
     app.innerHTML = `
       <div class="quiz-head">
         <span class="question-number">${escapeHtml(current.version)}</span>
@@ -317,8 +307,7 @@
       <fieldset class="answers" aria-labelledby="question-title">
         ${item.options.map((option, i) => {
           const state = locked ? (i === item.answer ? 'is-correct' : i === selected ? 'is-wrong' : 'is-muted') : '';
-          const flagClass = isFlagged ? ' answer-is-flagged' : '';
-          return `<label class="answer ${state}${flagClass}">
+          return `<label class="answer ${state}">
             <input type="radio" name="answer" value="${i}" ${selected === i ? 'checked' : ''} ${locked ? 'disabled' : ''}>
             <span class="answer-letter">${String.fromCharCode(65 + i)}.</span>
             <span>${escapeHtml(option)}</span>
@@ -331,7 +320,6 @@
         <button class="primary-button" id="action-button" ${!locked && selected === null ? 'disabled' : ''}>
           ${locked ? (questionIndex === current.questions.length - 1 ? 'See my grade' : 'Next question') : 'Check answer'}
         </button>
-        ${!locked ? `<button class="secondary-button" id="flag-button" aria-label="${isFlagged ? 'Remove flag from this question' : 'Flag this question for review'}">${isFlagged ? '✓' : '!'}</button>` : ''}
       </div>`;
 
     app.querySelectorAll('input[name="answer"]').forEach((radio) => {
@@ -341,20 +329,6 @@
       });
     });
     app.querySelector('#action-button').addEventListener('click', onQuestionAction);
-    // Add flag button listener
-    const flagBtn = app.querySelector('#flag-button');
-    if (flagBtn) {
-      flagBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (isFlagged) {
-          flaggedQuestions = flaggedQuestions.filter((idx) => idx !== questionIndex);
-        } else {
-          flaggedQuestions = [...flaggedQuestions, questionIndex];
-        }
-        saveFlaggedQuestions();
-        renderQuestion();
-      });
-    }
   }
 
   function feedbackMarkup(item) {
