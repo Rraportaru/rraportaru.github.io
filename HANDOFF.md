@@ -6,12 +6,12 @@ Update this file whenever meaningful work is completed so another AI can continu
 
 - **Updated:** 2026-11-29
 - **Updated by:** Codex
-- **Summary:** Added 11 original cartoon SVG trophies. Each completed test shows one positive score-band reward; first-test and practice milestones can unlock extra badges. Newly unlocked awards appear on the result page and the persistent dashboard trophy shelf. Local browser validation covered low, passing, and perfect-score paths; publication is pending.
+- **Summary:** Added and published 11 original cartoon SVG trophies. Each completed test shows one positive score-band reward; first-test and practice milestones can unlock extra badges. Newly unlocked awards appear on the result page and the persistent dashboard trophy shelf. Published commit `2b36a4f`.
 - **Files or locations changed:** `achievements.js`, 11 cataloged SVGs in `trophies/`, `app.js`, `index.html`, `styles.css`, `sw.js`, `README.md`, `PROJECT.md`, `HANDOFF.md`; workspace index `../PROJECTS.md`.
-- **Checks actually run:** `node --check` for app, achievement data, and question scripts; XML parsing of all 11 SVGs; `git diff --check`. Browser runs completed perfect (10/10), zero (0/10), and passing (8/10) tests. Confirmed wrong-answer checking remained correct across all 40 selections in the 0/10 test, trophies persist after returning to the dashboard/reloading, and all 11 trophy SVGs load. Mobile-width screenshot reviewed. No iPhone Safari test was run.
+- **Checks actually run:** `node --check` for app, achievement data, and question scripts; XML parsing of all 11 catalog SVGs; cache manifest check; `git diff --check`. Browser runs completed perfect (10/10), zero (0/10), and passing (8/10) tests. Confirmed wrong-answer checking remained correct across all 40 selections in the 0/10 test, trophies persist after returning to the dashboard/reloading, and all 11 trophy SVGs load. Reviewed phone-width result and dashboard screenshots. Live index, achievement catalog, service worker, and SVG asset returned HTTP 200. No iPhone Safari test was run.
 - **Decisions:** Rewards are supportive at every score. The score trophy bands are below 4, 4–5.99, 6–7.99, 8–8.99, 9–9.99, and 10. Milestones are a first quiz, ten quizzes, a five-day streak, 1,000 correct answers, and three quizzes in one day. Trophy IDs are saved locally with quiz progress.
 - **Known issues / open questions:** iPhone Safari interaction remains to be checked.
-- **Next step:** Publish this update, then have the learner refresh the app and confirm the trophy shelf on iPhone Safari.
+- **Next step:** Have the learner refresh the app and confirm the trophy shelf on iPhone Safari.
 
 ## Previous current state
 
